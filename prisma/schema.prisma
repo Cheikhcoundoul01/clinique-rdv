@@ -1,0 +1,27 @@
+model Disponibilite {
+  id        Int      @id @default(autoincrement())
+  medecin   User     @relation(fields: [medecinId], references: [id])
+  medecinId Int
+  date      DateTime
+  heure     String
+  dispo     Boolean  @default(true)
+  
+  // AJOUTE CETTE LIGNE :
+  rdv       RDV[]    @relation("DispoToRDV")
+}
+
+model RDV {
+  id        Int      @id @default(autoincrement())
+  patient   User     @relation("PatientRDV", fields: [patientId], references: [id])
+  patientId Int
+  medecin   User     @relation("MedecinRDV", fields: [medecinId], references: [id])
+  medecinId Int
+  date      DateTime
+  heure     String
+  statut    String   @default("en attente")
+  createdAt DateTime @default(now())
+
+  // AJOUTE CES DEUX LIGNES :
+  disponibilite   Disponibilite? @relation("DispoToRDV", fields: [dispoId], references: [id])
+  dispoId         Int?
+}
