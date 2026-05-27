@@ -1,3 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int             @id @default(autoincrement())
+  nom           String
+  email         String          @unique
+  password      String
+  role          String          @default("patient")
+  createdAt     DateTime        @default(now())
+  disponibilites Disponibilite[]
+  rdvPatient    RDV[]           @relation("PatientRDV")
+  rdvMedecin    RDV[]           @relation("MedecinRDV")
+}
+
 model Disponibilite {
   id        Int      @id @default(autoincrement())
   medecin   User     @relation(fields: [medecinId], references: [id])
@@ -5,23 +26,19 @@ model Disponibilite {
   date      DateTime
   heure     String
   dispo     Boolean  @default(true)
-  
-  // AJOUTE CETTE LIGNE :
   rdv       RDV[]    @relation("DispoToRDV")
 }
 
 model RDV {
-  id        Int      @id @default(autoincrement())
-  patient   User     @relation("PatientRDV", fields: [patientId], references: [id])
-  patientId Int
-  medecin   User     @relation("MedecinRDV", fields: [medecinId], references: [id])
-  medecinId Int
-  date      DateTime
-  heure     String
-  statut    String   @default("en attente")
-  createdAt DateTime @default(now())
-
-  // AJOUTE CES DEUX LIGNES :
-  disponibilite   Disponibilite? @relation("DispoToRDV", fields: [dispoId], references: [id])
-  dispoId         Int?
+  id            Int            @id @default(autoincrement())
+  patient       User           @relation("PatientRDV", fields: [patientId], references: [id])
+  patientId     Int
+  medecin       User           @relation("MedecinRDV", fields: [medecinId], references: [id])
+  medecinId     Int
+  date          DateTime
+  heure         String
+  statut        String         @default("en attente")
+  createdAt     DateTime       @default(now())
+  disponibilite Disponibilite? @relation("DispoToRDV", fields: [dispoId], references: [id])
+  dispoId       Int?
 }

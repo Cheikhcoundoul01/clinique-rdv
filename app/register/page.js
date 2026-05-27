@@ -16,11 +16,15 @@ export default function Register() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
     })
-    const data = await res.json()
+    // ✅ CORRECTION : on lit le texte brut d'abord pour éviter le crash
+    const text = await res.text()
+    const data = text ? JSON.parse(text) : {}
     setLoading(false)
     if (res.ok) router.push('/login')
-    else setError(data.error)
+    else setError(data.error || 'Une erreur est survenue')
   }
+
+  // ... reste du code inchangé
 
   const inputStyle = {
     width: '100%', 
